@@ -1,4 +1,13 @@
 venv/
-MULTI_AI_AGENT.egg-info/
+.venv/
+*.egg-info/
 logs/
-.env
+.env*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.streamlit/secrets.toml
+.models/
+knowledge/

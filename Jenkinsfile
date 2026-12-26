@@ -19,6 +19,19 @@ pipeline{
             }
         }
 
+    stage('Offline evaluations'){
+        steps {
+            sh '''
+                docker run --rm -v "$WORKSPACE:/src:ro" -w /src python:3.12-slim sh -ec '
+                    pip install --require-hashes -r requirements.txt
+                    pip install -r requirements-dev.txt
+                    ruff check --no-cache app tests evals.py
+                    python -m pytest -p no:cacheprovider -q
+                '
+            '''
+        }
+    }
+
     stage('SonarQube Analysis'){
 			steps {
 				withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {

@@ -1,0 +1,56 @@
+services:
+  api:
+    image: multi-ai-agent:local
+    build: .
+    scale: 2
+    command: ["python", "-m", "uvicorn", "app.backend.api:app", "--host", "0.0.0.0", "--port", "9999", "--no-access-log"]
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:?Set GROQ_API_KEY}
+      API_TOKEN: ${API_TOKEN:?Set API_TOKEN}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+      KNOWLEDGE_DIR: /knowledge
+      REDIS_URL: redis://redis:6379/0
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-}
+    volumes:
+      - ${KNOWLEDGE_DIR:-./tests/corpus}:/knowledge:ro
+    networks: [backend, outbound]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:9999/readyz',timeout=2)"]
+      start_period: 180s
+      interval: 20s
+      timeout: 5s
+
+  gateway:
+    image: nginx:1.28-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:9999:80"
+    networks: [backend, frontend]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  ui:
+    image: multi-ai-agent:local
+    pull_policy: never
+    command: ["python", "-m", "streamlit", "run", "app/frontend/ui.py", "--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false"]
+    environment:
+      AGENT_API_URL: http://gateway
+    ports:
+      - "127.0.0.1:8501:8501"
+    networks: [frontend]
+    depends_on: [gateway]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health',timeout=2)"]
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    networks: [backend]
+
+networks:
+  backend:
+    internal: true
+  frontend:
+  outbound:
