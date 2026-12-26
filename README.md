@@ -70,7 +70,7 @@ The standalone Docker image runs both services using the original launcher. It e
 .venv/Scripts/python.exe evals.py
 ```
 
-The tests simulate providers and Redis. The retrieval evaluation uses the real local embedding model and reports top-1 accuracy on three sample questions. The final command requires a running API with the sample corpus and a working Groq key. It checks arithmetic, document answers, citations and injection blocking. These small checks are regression examples. Jenkins runs the offline suite and lint checks before building and deploying.
+The tests simulate providers and Redis. The retrieval evaluation uses the real local embedding model and reports top-1 accuracy on three sample questions. The final command requires a running API with the sample corpus and a working Groq key. It checks arithmetic, document answers, citations and injection blocking. These small checks are regression examples.
 
 - `GET /healthz` checks process availability. `GET /readyz` checks startup and key presence.
 - `GET /metrics` exposes Prometheus counters for outcomes, token usage, cache activity and retries, plus stage latency histograms. Scrape each replica directly for aggregate metrics.
