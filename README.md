@@ -76,7 +76,3 @@ The tests simulate providers and Redis. The retrieval evaluation uses the real l
 - `GET /metrics` exposes Prometheus counters for outcomes, token usage, cache activity and retries, plus stage latency histograms. Scrape each replica directly for aggregate metrics.
 - Set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` to an OTLP HTTP traces endpoint to export spans. Logs include run IDs, timing and outcome. The application omits prompts and answers from its run logs.
 - `POST /chat` accepts the original `messages`, `model_name`, `system_prompt` and `allow_search` fields, plus `use_knowledge` and optional `history`. Protected endpoints accept `Authorization: Bearer <API_TOKEN>`.
-
-## Interview walkthrough
-
-Start with the cost of four calls per question. Explain how structured handoffs let the reviewer reject a draft, and how caching an approved answer avoids paying for the same work twice. Demonstrate an exact product code and a paraphrased policy question. Then change a document, restart the API and show why the corpus fingerprint invalidates the old answer. Finally, explain why adding replicas increases concurrency while provider quotas still limit throughput.
